@@ -1,4 +1,4 @@
-"""Chạy web SAI trên máy bằng một lệnh: ``python start.py`` (từ thư mục nào cũng được).
+"""Chạy web SAI trên máy bằng một lệnh: ``python web/start.py`` (từ gốc repo).
 
 1. Cài thư viện của site nếu chưa có (``npm ci``), build site bản server (``npm run build:server``).
 2. Chạy ``python -m web --lab``: chat ở http://127.0.0.1:8000/try/, phòng làm việc ở
@@ -6,7 +6,7 @@
 
 Tham số thêm được chuyển thẳng cho ``python -m web``, ví dụ chỉ nạp mô hình nhỏ cho chat để đỡ RAM:
 
-    python start.py --models SAI_35M
+    python web/start.py --models SAI_35M
 """
 
 import os
@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SITE_DIR = PROJECT_ROOT / "web" / "site"
 
 def build_site() -> None:

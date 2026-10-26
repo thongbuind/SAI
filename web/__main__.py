@@ -7,7 +7,7 @@ Cần build site trước (``cd web/site && npm run build:server``). Ví dụ:
     python -m web --source hub --host 0.0.0.0      # trong Docker
     python -m web --lab                            # thêm phòng làm việc /lab/workbench/ (chỉ chạy ở 127.0.0.1)
 
-Cách nhanh nhất trên máy: ``python start.py`` ở gốc repo (build site rồi chạy lệnh này kèm --lab).
+Cách nhanh nhất trên máy: ``python web/start.py`` ở gốc repo (build site rồi chạy lệnh này kèm --lab).
 """
 
 import argparse

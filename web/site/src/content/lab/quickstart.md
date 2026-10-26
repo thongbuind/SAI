@@ -17,6 +17,19 @@ pip install torch numpy pyyaml sentencepiece
 
 Mọi lệnh bên dưới chạy từ thư mục gốc của repo.
 
+## Mở Phòng làm việc trên web
+
+Cần Node.js từ 20.3.0 kèm npm và các thư viện Python của repo:
+
+```bash
+pip install -r requirements.txt
+python web/start.py --models SAI_35M
+```
+
+Script tự cài thư viện site nếu chưa có `node_modules`, build bản server rồi chạy web với `--lab`.
+Mở chat ở `http://127.0.0.1:8000/try/` và Phòng làm việc ở `http://127.0.0.1:8000/lab/workbench/inference/`.
+Ví dụ chỉ nạp model 35M cho chat để giảm RAM; bỏ `--models SAI_35M` để dùng danh sách model mặc định.
+
 ## Xem các phòng ban
 
 Lệnh `list` in ra mọi implementation đã đăng ký, nhóm theo phòng ban. Đây là các lựa chọn bạn có thể dùng trong config.

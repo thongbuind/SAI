@@ -62,7 +62,7 @@ const isStatic = deployTarget() === "static";
   </header>
   <div class="control-body" id="bench-fields"><p class="t-caption">Đang đọc mô tả lab…</p></div>
   <footer class="control-foot">
-    {isStatic && <p class="t-caption" id="bench-static-note">Bản web tĩnh chỉ để xem, không chạy được mô hình. Muốn chạy, clone repo rồi chạy <code>python start.py</code>.</p>}
+    {isStatic && <p class="t-caption" id="bench-static-note">Bản web tĩnh chỉ để xem, không chạy được mô hình. Muốn chạy, clone repo rồi chạy <code>python web/start.py</code> từ gốc repo.</p>}
     <p class="bench-error" id="bench-form-error" role="alert" hidden></p>
     <div class="control-actions">
       <span class="t-caption" id="bench-run-count"></span>

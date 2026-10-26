@@ -10,7 +10,7 @@ interface Props {
 }
 const { planned } = Astro.props;
 // Bản static không chạy lệnh nào, nên nói rõ việc trang sẽ làm là ở bản chạy trên máy.
-const where = deployTarget() === "static" ? "trên máy có repo (python start.py)" : "trên máy này";
+const where = deployTarget() === "static" ? "trên máy có repo (chạy python web/start.py từ gốc repo)" : "trên máy này";
 ---
 <section class="wb-stage">
   <slot />
