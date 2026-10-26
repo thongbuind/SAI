@@ -1,3 +1,5 @@
+"""Nạp model, checkpoint và tokenizer cho các tác vụ của phòng inference."""
+
 from pathlib import Path
 import sentencepiece as spm
 import torch

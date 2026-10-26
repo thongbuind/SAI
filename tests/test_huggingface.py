@@ -122,8 +122,7 @@ def test_verify_loads_export_like_a_hub_user(tmp_path, tiny_release):
     assert report["passed"], report
     assert (out / "verify.json").exists()
 
-@pytest.mark.parametrize("strategy", ["greedy", "beam", "sample"])
-def test_chat_messages_match_legacy_calls_and_core_algorithm(tmp_path, tiny_release, strategy):
+def test_chat_messages_match_legacy_calls_and_core_algorithm(tmp_path, tiny_release):
     """Giao diện mới phải giữ nguyên token, văn bản và thống kê của cách gọi chuỗi cũ."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -132,7 +131,7 @@ def test_chat_messages_match_legacy_calls_and_core_algorithm(tmp_path, tiny_rele
     adapted = AutoModelForCausalLM.from_pretrained(folder, trust_remote_code=True).eval()
     tokenizer = AutoTokenizer.from_pretrained(folder, trust_remote_code=True)
     core.eval()
-    config = GenerationConfig(strategy=strategy, max_new_tokens=3, beam_size=2, seed=7)
+    config = GenerationConfig(max_new_tokens=3, beam_size=2)
     system, question = (message["content"] for message in EXAMPLE_MESSAGES)
     expected = generate(core, question, tokenizer.sp_model, system=system, config=config, return_result=True)
     core_parameters = inspect.signature(core.generate_response).parameters
@@ -153,7 +152,7 @@ def test_chat_messages_match_legacy_calls_and_core_algorithm(tmp_path, tiny_rele
             tokenizer=chat_tokenizer, messages=EXAMPLE_MESSAGES, config=config,
         ) == expected.text
 
-def test_chat_history_instruction_and_constraint_match_messages(tmp_path, tiny_release):
+def test_chat_history_and_instruction_match_messages(tmp_path, tiny_release):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     spec_path, core = tiny_release
@@ -168,13 +167,11 @@ def test_chat_history_instruction_and_constraint_match_messages(tmp_path, tiny_r
         {"role": "model", "content": history[0]["model"]}, EXAMPLE_MESSAGES[1],
     ]
     config = GenerationConfig(max_new_tokens=2)
-    eos = tokenizer.sp_model.eos_id()
     for model in (core, adapted):
-        options = {"tokenizer": tokenizer, "config": config, "constraint": lambda tokens: [eos], "return_result": True}
+        options = {"tokenizer": tokenizer, "config": config, "return_result": True}
         legacy = model.generate_response(question, instruction=system, history=history, **options)
         actual = model.generate_response(messages=messages, **options)
         assert dataclasses.asdict(actual) == dataclasses.asdict(legacy)
-        assert actual.token_ids == [eos] and actual.finish_reason == "stop"
 
 def test_chat_interfaces_reject_mixed_inputs_and_unknown_options(tmp_path, tiny_release):
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -183,7 +180,7 @@ def test_chat_interfaces_reject_mixed_inputs_and_unknown_options(tmp_path, tiny_
     folder = export_release(spec_path, out_dir=tmp_path / "export")
     adapted = AutoModelForCausalLM.from_pretrained(folder, trust_remote_code=True).eval()
     tokenizer = AutoTokenizer.from_pretrained(folder, trust_remote_code=True)
-    config = GenerationConfig(strategy="greedy", max_new_tokens=2)
+    config = GenerationConfig(max_new_tokens=2)
     for model, chat_tokenizer in ((core, tokenizer.sp_model), (adapted, tokenizer)):
         with pytest.raises(ValueError, match="messages or user_input"):
             model.generate_response(
@@ -208,7 +205,7 @@ def test_documented_chat_calls_work_with_core_and_hf(tmp_path, tiny_release):
         HF_DIR.parent / "web/site/src/pages/index.astro",
         HF_DIR.parent / "web/site/src/components/try/TryStatic.astro",
     )
-    config = GenerationConfig(strategy="greedy", max_new_tokens=2)
+    config = GenerationConfig(max_new_tokens=2)
     for path in documents:
         match = re.search(r"model\.generate(?:_response)?\([\s\S]*?\)", path.read_text(encoding="utf-8"))
         assert match is not None, f"Không tìm thấy ví dụ gọi model trong {path}"
@@ -225,7 +222,8 @@ def test_documented_chat_calls_work_with_core_and_hf(tmp_path, tiny_release):
 @pytest.mark.parametrize("family", ["SAI", "SAI_modular"])
 def test_web_and_lab_chat_match_core_defaults(tmp_path, tiny_release, family):
     """Web và decoder lab phải giữ đầu ra mặc định khi chuyển sang messages."""
-    from foundation_lab.inference.decoders import sai_decoder
+    from foundation_lab.inference.dispatch import sai_decoder
+    from foundation_lab.inference.shared.config import GenerationConfig as LabGenerationConfig
     from web.backend.model_loader import LoadedModel
     import sentencepiece as spm
 
@@ -238,7 +236,7 @@ def test_web_and_lab_chat_match_core_defaults(tmp_path, tiny_release, family):
     question = "xin chào"
     expected = generate(model, question, tokenizer, return_result=True)
     web = LoadedModel(model, tokenizer).generate(question)
-    lab = sai_decoder(model, tokenizer, question, GenerationConfig())
+    lab = sai_decoder(model, tokenizer, question, LabGenerationConfig())
     assert dataclasses.asdict(web) == dataclasses.asdict(lab) == dataclasses.asdict(expected)
 
 def test_push_plan_removes_stale_hub_files():

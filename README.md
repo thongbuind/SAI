@@ -53,6 +53,8 @@ Prompt của người dùng được đóng gói theo chat template của tokeni
 
 Cấu hình mặc định lấy từ `GenerationConfig` trong [`SAI/generate.py`](SAI/generate.py). Quá trình sinh dừng khi gặp `[EOS]`, `<|im_end|>`, đạt giới hạn context hoặc thoả điều kiện dừng sớm.
 
+`SAI/generate.py` chỉ chứa beam search đang được chọn cho bản phát hành. Phòng [`foundation_lab/inference/`](foundation_lab/inference/) tách hạ tầng dùng chung vào `shared/`, các thuật toán beam, greedy, sampling, FSD n-gram vào `decoders/`, và phần đo cùng bằng chứng lựa chọn vào `benchmark/`. Sau benchmark, người dùng chọn run/biến thể trước khi thay phương án trong SAI; test đối chiếu bản phát hành với cấu hình, mã decoder và kết quả chạy đã được chọn trong lab.
+
 ## Tải mô hình và chạy thử
 
 Checkpoint hiện được phát hành là **SAI_35M**, **SAI_100M** và **SAI_375M** tại [thongbuind trên Hugging Face](https://huggingface.co/collections/thongbuind/sai). Mô hình có thể được tải trực tiếp bằng thư viện Transformers.
@@ -110,3 +112,16 @@ nhưng không trộn với `messages`.
 
 Với model Transformers, `model.generate(input_ids=...)` là giao diện sinh token ID của thư viện;
 không truyền `tokenizer` hoặc `messages` vào hàm này.
+
+## Chạy web trên máy
+
+Cần Node.js từ 20.3.0 kèm npm. Từ thư mục gốc của repo, cài thư viện Python rồi khởi động:
+
+```bash
+pip install -r requirements.txt
+python web/start.py
+```
+
+Script tự cài thư viện site nếu chưa có `node_modules`, build bản server rồi bật Phòng làm việc (`--lab`).
+Mở chat ở `http://127.0.0.1:8000/try/` và Phòng làm việc ở `http://127.0.0.1:8000/lab/workbench/inference/`.
+Để chỉ nạp model 35M cho chat và giảm RAM, chạy `python web/start.py --models SAI_35M`.

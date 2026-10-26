@@ -23,15 +23,17 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
-from SAI.generate import GenerationConfig, validate_generation_config
 from foundation_lab.architecture import resolve_model_config
 from foundation_lab.core.config import ConfigError, apply_overrides, from_dict
 from foundation_lab.core.experiment import resolve_config_ref
 from foundation_lab.core.tasks import TASKS, Task
 from foundation_lab.engine.runtime import select_device
 from foundation_lab.eval.text import distinct_n
-from foundation_lab.inference.loading import load_for_inference
-from foundation_lab.inference.registry import DECODERS
+from foundation_lab.inference.shared.loading import load_for_inference
+from foundation_lab.inference.shared.config import GenerationConfig, validate_generation_config
+from foundation_lab.inference.decoders.fsd import FSDConfig
+from foundation_lab.inference.shared.registry import DECODERS
+from foundation_lab.inference.benchmark.selection import MANIFEST_FILE, variant_record
 from foundation_lab.paths import MODEL_CONFIG_DIRS, resolve_project_path
 from foundation_lab.state.events import EventLog
 from foundation_lab.state.results import Metric, RunResult, write_result
@@ -43,7 +45,7 @@ REQUIRED_CAPABILITIES = frozenset({"causal_lm", "kv_cache"})
 TRUNCATED_REASON = "length"
 DISTINCT_N = 2
 MS_PER_SECOND = 1000
-# Decoder chính thức (model.generate_response); cùng GenerationConfig() mặc định là cách sinh của bản phát hành.
+# Tên spec cũ: implementation mốc chạy trong lab, cấu hình mặc định kế thừa SAI.
 RELEASE_DECODER = "sai"
 
 @dataclass
@@ -51,10 +53,18 @@ class VariantSpec:
     name: str
     decoder: str = RELEASE_DECODER
     generation: GenerationConfig = field(default_factory=GenerationConfig)
+    fsd: FSDConfig = field(default_factory=FSDConfig)
 
     def __post_init__(self):
         if self.decoder not in DECODERS:
             raise ConfigError(f"decoder '{self.decoder}' không tồn tại; các lựa chọn: {DECODERS.names()}")
+        if self.decoder != "fsd_ngram" and self.fsd != FSDConfig():
+            raise ConfigError("fsd: chỉ dùng tham số FSD khi decoder là fsd_ngram")
+        if self.decoder == "fsd_ngram" and self.generation.strategy not in {"auto", "greedy"}:
+            raise ConfigError("decoder fsd_ngram chỉ nhận generation.strategy auto hoặc greedy")
+        strategies = {"beam": "beam", "greedy": "greedy", "sampling": "sample"}
+        if self.decoder in strategies and self.generation.strategy not in {"auto", strategies[self.decoder]}:
+            raise ConfigError(f"decoder {self.decoder}: generation.strategy không khớp decoder")
 
 def is_release_variant(variant: VariantSpec) -> bool:
     """Biến thể sinh đúng như bản phát hành: decoder chính thức với GenerationConfig mặc định."""
@@ -124,6 +134,10 @@ def variant_metrics(variants: list[VariantSpec], records: list[dict]) -> list[Me
 def run_inference(spec: InferenceSpec, run_dir, events: EventLog) -> RunResult:
     total = len(spec.prompts) * len(spec.variants)
     events.emit("started", total=total)
+    run_dir.write_json(MANIFEST_FILE, {
+        "format_version": 1,
+        "variants": [variant_record(variant.name, variant.decoder, variant.generation, variant.fsd) for variant in spec.variants],
+    })
     started = time.perf_counter()
     model, tokenizer = load_for_inference(spec.model, resolve_project_path(spec.checkpoint), select_device(spec.device))
     load_ms = (time.perf_counter() - started) * MS_PER_SECOND
@@ -134,7 +148,10 @@ def run_inference(spec: InferenceSpec, run_dir, events: EventLog) -> RunResult:
         for variant in spec.variants:
             decode = DECODERS.get(variant.decoder)
             decode_started = time.perf_counter()
-            output = decode(model, tokenizer, prompt, variant.generation)
+            if variant.decoder == "fsd_ngram":
+                output = decode(model, tokenizer, prompt, variant.generation, fsd=variant.fsd)
+            else:
+                output = decode(model, tokenizer, prompt, variant.generation)
             record = {
                 "prompt_index": prompt_index,
                 "variant": variant.name,

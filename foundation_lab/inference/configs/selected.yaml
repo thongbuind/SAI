@@ -1,0 +1,16 @@
+# Mốc đang phát hành trước khi tách decoder. Đây là bản ghi lựa chọn, không phải nguồn dựng baseline.
+# Baseline lấy default từ code SAI; test sẽ báo lệch nếu SAI hoặc implementation lab bị thay đổi.
+# Phương án thay thế phải dùng kind: benchmarked và evidence: {run: ..., variant: ...} sau khi được duyệt.
+kind: inherited
+decoder: beam
+implementation_sha256: f50df32908d51306211b2062b4d1effa7fd6e5df21c9cd25bd110a9265d0d452
+generation:
+  strategy: beam
+  max_new_tokens: 500
+  beam_size: 5
+  stable_steps: 8
+  repetition_penalty: 1.2
+  no_repeat_ngram_size: 3
+  length_penalty: 1.0
+  lowercase: true
+  stop_sequences: []

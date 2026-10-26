@@ -133,7 +133,11 @@
         {
           "kind": "decoder",
           "names": [
-            "sai"
+            "beam",
+            "fsd_ngram",
+            "greedy",
+            "sai",
+            "sampling"
           ]
         }
       ]
