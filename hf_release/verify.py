@@ -52,7 +52,7 @@ def verify_export(export_dir) -> dict:
     tokenizer = AutoTokenizer.from_pretrained(export_dir, trust_remote_code=True)
     sentencepiece = spm.SentencePieceProcessor(model_file=str(export_dir / "tokenizer.model"))
     token_ids = tokenizer.encode(SAMPLE_TEXT, add_special_tokens=False)
-    config = GenerationConfig(strategy="greedy", max_new_tokens=2, no_repeat_ngram_size=0)
+    config = GenerationConfig(max_new_tokens=2, no_repeat_ngram_size=0)
     messages = [{"role": "user", "content": "xin chào"}]
     native = reference.generate_response(tokenizer=sentencepiece, messages=messages, config=config, return_result=True)
     adapted = hf_model.generate_response(tokenizer=tokenizer, messages=messages, config=config, return_result=True)

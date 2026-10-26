@@ -6,7 +6,7 @@ import torch.nn as nn
 from transformers import DynamicCache, GenerationMixin, PreTrainedModel
 from transformers.modeling_outputs import CausalLMOutputWithPast
 from .configuration_SAI import SAIConfig
-from .generate import GenerationConfig, GenerationResult, TokenConstraint
+from .generate import GenerationConfig, GenerationResult
 from .modeling import SAIConfig as CoreConfig, SAIModel
 from .rope import RotaryPositionalEmbedding
 # Transformers chép các phụ thuộc trực tiếp vào cache khi tải remote code từ local.
@@ -106,7 +106,7 @@ class SAIForCausalLM(PreTrainedModel, GenerationMixin):
         self, user_input: str | None = None, tokenizer: Any = None, *,
         messages: list[dict[str, str]] | None = None, system: str | None = None,
         instruction: str | None = None, history: list[dict[str, str]] | None = None,
-        config: GenerationConfig | None = None, constraint: TokenConstraint | None = None,
+        config: GenerationConfig | None = None,
         return_result: bool = False,
     ) -> str | GenerationResult:
         """Cùng giao diện hội thoại với lõi SAI; ``generate()`` nhận tensor theo Transformers."""
@@ -116,5 +116,5 @@ class SAIForCausalLM(PreTrainedModel, GenerationMixin):
         return self.model.generate_response(
             user_input=user_input, tokenizer=tokenizer, messages=messages,
             system=system, instruction=instruction, history=history, config=config,
-            constraint=constraint, return_result=return_result,
+            return_result=return_result,
         )

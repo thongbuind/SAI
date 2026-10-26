@@ -36,8 +36,8 @@ SNIPPET_FILES = {
 MODEL_FIELDS = ("vocab_size", "max_seq_len", "d_model", "num_heads", "num_kv_heads", "num_layers", "ff_dim")
 # Tham số sinh hiện trên trang /try/ (giá trị mặc định lấy từ GenerationConfig), theo thứ tự hiển thị.
 GENERATION_FIELDS_SHOWN = (
-    "strategy", "max_new_tokens", "beam_size", "stable_steps", "length_penalty", "repetition_penalty",
-    "no_repeat_ngram_size", "temperature", "top_k", "top_p", "lowercase",
+    "max_new_tokens", "beam_size", "stable_steps", "length_penalty", "repetition_penalty",
+    "no_repeat_ngram_size", "lowercase",
 )
 HUGGING_FACE_BASE = "https://huggingface.co/"
 # Dòng mô tả phòng ban trong docstring foundation_lab: "- ``mã``   Tên phòng: trách nhiệm".

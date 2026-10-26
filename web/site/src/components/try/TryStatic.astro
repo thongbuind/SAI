@@ -23,16 +23,12 @@ const MODEL_NOTES = {
 };
 // Ý nghĩa từng tham số sinh, viết theo cách SAI/generate.py dùng chúng.
 const GENERATION_MEANING: Record<string, string> = {
-  strategy: "auto, beam, greedy hoặc sample. auto dùng beam search.",
   max_new_tokens: "Số token tối đa sinh thêm.",
   beam_size: "Số beam khi dùng beam search.",
   stable_steps: "Beam search dừng sớm khi câu tốt nhất không đổi sau số bước này; None để tắt.",
   length_penalty: "Điểm của beam chia cho độ dài mũ giá trị này; lớn hơn thì ưu tiên câu dài.",
   repetition_penalty: "Giảm xác suất của token đã sinh để bớt lặp lại.",
   no_repeat_ngram_size: "Cấm sinh lại một cụm n token đã có; 0 để tắt.",
-  temperature: "Chỉ dùng khi strategy là sample; nhỏ hơn thì câu trả lời ổn định hơn.",
-  top_k: "Khi sample, chỉ lấy trong k token xác suất cao nhất; 0 để tắt.",
-  top_p: "Khi sample, chỉ lấy trong nhóm token có tổng xác suất bằng giá trị này.",
   lowercase: "Đưa hội thoại về chữ thường trước khi encode, khớp dữ liệu huấn luyện tokenizer.",
 };
 for (const option of generation) {
@@ -88,7 +84,7 @@ print(model.generate_response(tokenizer=tokenizer, messages=messages))`;
           <div data-model-scope><CodeBlock code={runCode} lang="python" title="chay_thu.py" /></div>
         </Step>
         <Step title="Tinh chỉnh cách sinh văn bản">
-          <p class="t-small">Câu trả lời được sinh bằng <code>GenerationConfig</code> trong <a href={`${GITHUB_URL}/blob/main/SAI/generate.py`} target="_blank" rel="noopener">SAI/generate.py</a>. Giá trị mặc định:</p>
+          <p class="t-small">Câu trả lời dùng beam đã chọn trong <a href={`${GITHUB_URL}/blob/main/SAI/generate.py`} target="_blank" rel="noopener">SAI/generate.py</a>. Các cách giải mã khác được thử nghiệm trong lab. Giá trị <code>GenerationConfig</code> hiện hành:</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th scope="col">Tham số</th><th scope="col">Mặc định</th><th scope="col">Ý nghĩa</th></tr></thead>

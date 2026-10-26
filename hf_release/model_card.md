@@ -49,7 +49,7 @@ Loss được chia thành từng phần nhỏ để giảm lượng bộ nhớ c
 
 Prompt của người dùng được đóng gói theo chat template của tokenizer, sau đó thêm prefix cho vai trò `model`. Bước **prefill** xử lý toàn bộ prompt một lần và lưu key/value của từng decoder block. Các bước sau chỉ tính token mới và nối key/value vào cache, thay vì chạy lại toàn bộ chuỗi.
 
-Mặc định, chế độ `auto` sử dụng beam search với 5 beam, sinh tối đa 500 token, repetition penalty `1.2` và no-repeat 3-gram. Beam search dừng khi phương án hoàn thành tốt nhất ổn định trong 8 bước, khi gặp `[EOS]`, `<|im_end|>` hoặc khi đạt giới hạn context. Hàm generate cũng hỗ trợ greedy decoding, sampling, system prompt, lịch sử hội thoại, custom stop sequence và token constraint.
+Hàm `generate_response` sử dụng beam search đã được chọn cho bản phát hành. Cấu hình mặc định lấy từ `GenerationConfig` trong `SAI/generate.py`; hàm hỗ trợ system prompt, lịch sử hội thoại và custom stop sequence. Các thuật toán và cấu hình thử nghiệm được triển khai riêng trong phòng inference của lab để benchmark trước khi người dùng chọn phương án đưa vào SAI.
 
 ## Phiên bản phát hành
 

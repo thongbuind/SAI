@@ -1,25 +1,18 @@
-from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 import torch
 
-VERSION = "dev3.0.0"
-
-TokenConstraint = Callable[[list[int]], Sequence[int] | None]
+VERSION = "dev3.0.3"
+DECODER = "beam"
 
 @dataclass(slots=True)
 class GenerationConfig:
-    strategy: str = "auto"
     max_new_tokens: int = 500
     beam_size: int = 5
     stable_steps: int | None = 8
-    temperature: float = 0.8
-    top_k: int = 0
-    top_p: float = 0.95
     repetition_penalty: float = 1.2
     no_repeat_ngram_size: int = 3
     length_penalty: float = 1.0
     lowercase: bool = True
-    seed: int | None = None
     stop_sequences: list[list[int]] = field(default_factory=list)
 
 @dataclass(slots=True)
@@ -137,20 +130,12 @@ def _build_input(user_input, tokenizer, *, max_seq_len, config, system=None, ins
 
 def validate_generation_config(config):
     """Báo ValueError nếu giá trị của ``config`` nằm ngoài miền hợp lệ; gọi được trước khi nạp model."""
-    if config.strategy not in {"auto", "beam", "greedy", "sample"}:
-        raise ValueError("strategy must be auto, beam, greedy, or sample")
     if config.max_new_tokens < 1:
         raise ValueError("max_new_tokens must be >= 1")
     if config.beam_size < 1:
         raise ValueError("beam_size must be >= 1")
     if config.stable_steps is not None and config.stable_steps < 1:
         raise ValueError("stable_steps must be >= 1 or None")
-    if config.temperature <= 0:
-        raise ValueError("temperature must be > 0")
-    if config.top_k < 0:
-        raise ValueError("top_k must be >= 0")
-    if not 0 < config.top_p <= 1:
-        raise ValueError("top_p must be in (0, 1]")
     if config.repetition_penalty <= 0:
         raise ValueError("repetition_penalty must be > 0")
     if config.no_repeat_ngram_size < 0:
@@ -202,79 +187,13 @@ def _beam_score(candidate, length_penalty):
     length = max(len(candidate["generated"]), 1)
     return candidate["log_prob"] / (length ** length_penalty)
 
-def _process_logits(logits, generated, config, constraint=None):
+def _process_logits(logits, generated, config):
     logits = _apply_repetition_penalty(logits, generated, config.repetition_penalty)
     banned = _banned_ngram_tokens(generated, config.no_repeat_ngram_size)
     if banned:
         logits = logits.clone()
         logits[list(banned)] = -torch.inf
-    if constraint is not None:
-        allowed = constraint(generated)
-        if allowed is not None:
-            allowed = list(allowed)
-            if not allowed:
-                raise ValueError("Token constraint returned an empty allowed set")
-            constrained = torch.full_like(logits, -torch.inf)
-            constrained[allowed] = logits[allowed]
-            logits = constrained
     return logits
-
-def _filter_sampling_logits(logits, config):
-    logits = logits / config.temperature
-    if config.top_k > 0:
-        threshold = torch.topk(logits, min(config.top_k, logits.numel())).values[-1]
-        logits = logits.masked_fill(logits < threshold, -torch.inf)
-    if config.top_p < 1:
-        sorted_logits, sorted_indices = torch.sort(logits, descending=True)
-        probabilities = torch.softmax(sorted_logits, dim=-1)
-        remove = probabilities.cumsum(dim=-1) > config.top_p
-        remove[1:] = remove[:-1].clone()
-        remove[0] = False
-        logits = logits.clone()
-        logits[sorted_indices[remove]] = -torch.inf
-    return logits
-
-def _single_path_generate(model, input_ids, tokenizer, special, config, strategy, constraint):
-    device = model.lm_head.weight.device
-    stop_ids = {special["eos"], special["im_end"]}
-    stop_sequences = [list(sequence) for sequence in config.stop_sequences]
-    prompt_len = len(input_ids)
-    cache = model.init_cache(1, min(model.max_seq_len, prompt_len + config.max_new_tokens), device)
-    prompt = torch.tensor([input_ids], dtype=torch.long, device=device)
-    generator = None
-    if config.seed is not None:
-        generator = torch.Generator(device=device).manual_seed(config.seed)
-
-    with torch.inference_mode():
-        logits, _ = model.prefill(prompt, kv_cache=cache)
-        generated = []
-        finish_reason = "length"
-        decode_steps = 0
-        for step in range(config.max_new_tokens):
-            row = _process_logits(logits[0], generated, config, constraint)
-            if strategy == "greedy":
-                token = int(torch.argmax(row).item())
-            else:
-                row = _filter_sampling_logits(row, config)
-                token = int(torch.multinomial(torch.softmax(row, dim=-1), 1, generator=generator).item())
-            generated.append(token)
-            if _is_stopped(generated, stop_ids, stop_sequences):
-                finish_reason = "stop"
-                break
-            if step + 1 < config.max_new_tokens:
-                last = torch.tensor([[token]], dtype=torch.long, device=device)
-                logits = model.decode_step(last, cache, prompt_len + step)
-                decode_steps += 1
-
-    return GenerationResult(
-        text=_decode(generated, tokenizer, stop_ids, stop_sequences),
-        token_ids=generated,
-        finish_reason=finish_reason,
-        prompt_tokens=prompt_len,
-        completion_tokens=len(generated),
-        decode_steps=decode_steps,
-        completed_beams=0,
-    )
 
 def _beam_generate(model, input_ids, tokenizer, special, config):
     device = model.lm_head.weight.device
@@ -398,17 +317,11 @@ def _beam_generate(model, input_ids, tokenizer, special, config):
         completed_beams=len(completed),
     )
 
-def generate(model, user_input=None, tokenizer=None, *, messages=None, system=None, instruction=None, history=None, config=None, constraint: TokenConstraint | None = None, return_result=False):
-    """Generate a response with beam search, greedy decoding, or sampling."""
+def generate(model, user_input=None, tokenizer=None, *, messages=None, system=None, instruction=None, history=None, config=None, return_result=False):
     if tokenizer is None:
         raise ValueError("tokenizer is required")
     config = config or GenerationConfig()
     validate_generation_config(config)
-    strategy = config.strategy
-    if strategy == "auto":
-        strategy = "greedy" if constraint is not None else "beam"
-    if strategy == "beam" and constraint is not None:
-        raise ValueError("Beam strategy does not support token constraints")
 
     input_ids, special = _build_input(
         user_input,
@@ -420,16 +333,5 @@ def generate(model, user_input=None, tokenizer=None, *, messages=None, system=No
         history=history,
         messages=messages,
     )
-    if strategy == "beam":
-        result = _beam_generate(model, input_ids, tokenizer, special, config)
-    else:
-        result = _single_path_generate(
-            model,
-            input_ids,
-            tokenizer,
-            special,
-            config,
-            strategy,
-            constraint,
-        )
+    result = _beam_generate(model, input_ids, tokenizer, special, config)
     return result if return_result else result.text

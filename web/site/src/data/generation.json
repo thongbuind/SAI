@@ -1,9 +1,5 @@
 [
   {
-    "name": "strategy",
-    "default": "auto"
-  },
-  {
     "name": "max_new_tokens",
     "default": 500
   },
@@ -26,18 +22,6 @@
   {
     "name": "no_repeat_ngram_size",
     "default": 3
-  },
-  {
-    "name": "temperature",
-    "default": 0.8
-  },
-  {
-    "name": "top_k",
-    "default": 0
-  },
-  {
-    "name": "top_p",
-    "default": 0.95
   },
   {
     "name": "lowercase",
