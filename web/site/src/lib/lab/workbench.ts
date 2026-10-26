@@ -7,16 +7,16 @@
 //   phòng không cần lệnh riêng.
 export const WORKBENCH_PAGES = [
   {
-    department: "core", title: "Ban điều hành", planned: "validate --json",
+    department: "core", title: "Core", planned: "validate --json",
     description: "Kiểm tra một experiment trước khi chạy: config đã resolve, các stage và những khoá khác cấu hình mặc định.",
   },
   {
-    department: "arch", title: "Kiến trúc", command: "compare-kernel",
+    department: "arch", title: "Architecture", command: "compare-kernel",
     description: "So một attention kernel với kernel mặc định của model: sai khác output và gradient, tốc độ, bộ nhớ đỉnh.",
     empty: "Chọn kernel ứng viên và các model ở control center rồi bấm Chạy.",
   },
   {
-    department: "data", title: "Dữ liệu", planned: "inspect-data",
+    department: "data", title: "Data", planned: "inspect-data",
     description: "Xem dữ liệu mà từng stage sẽ đọc: số mẫu, độ dài, token chịu loss và hiệu suất padding theo đúng cách chia batch của stage.",
   },
   {
@@ -24,29 +24,29 @@ export const WORKBENCH_PAGES = [
     description: "So tokenizer ứng viên với tokenizer chính thức trên cùng bộ văn bản: số token, độ nén, byte fallback.",
   },
   {
-    department: "objectives", title: "Objective", command: "compare-objective",
+    department: "objectives", title: "Objectives", command: "compare-objective",
     description: "So một hàm loss với loss mà stage đang dùng: giá trị, gradient, tốc độ và bộ nhớ đỉnh, trên đúng cỡ head của model.",
     empty: "Chọn objective ứng viên, các experiment và stage làm mốc ở control center rồi bấm Chạy.",
   },
   {
-    department: "engine", title: "Vận hành", planned: "bench-step",
+    department: "engine", title: "Engine", planned: "bench-step",
     description: "Đo tốc độ và bộ nhớ của một bước train với các tuỳ chọn chạy khác nhau, so với cấu hình mặc định của experiment.",
   },
   {
     // Kho run: web đọc thẳng runs/, không gọi lệnh lab.
-    department: "state", title: "Lưu trữ", planned: null,
+    department: "state", title: "State", planned: null,
     description: "Mọi run trên máy: config, lineage, trạng thái từng stage và trọng số.",
   },
   {
-    department: "recipes", title: "Phương pháp huấn luyện", planned: "run",
+    department: "recipes", title: "Recipes", planned: "run",
     description: "Chạy một experiment, theo dõi loss của từng stage và so với run dùng cấu hình mặc định.",
   },
   {
-    department: "eval", title: "Đánh giá", planned: "eval-loss",
+    department: "eval", title: "Eval", planned: "eval-loss",
     description: "Tính val/test loss của các checkpoint trên cùng dữ liệu của một stage, so với trọng số phát hành.",
   },
   {
-    department: "inference", title: "Suy luận", command: "infer",
+    department: "inference", title: "Inference", command: "infer",
     description: "So sánh các cách giải mã trên cùng một checkpoint và cùng bộ câu hỏi.",
     empty: "Chọn checkpoint, câu hỏi và vài biến thể ở control center rồi bấm Chạy.",
   },

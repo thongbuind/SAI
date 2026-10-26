@@ -1,5 +1,5 @@
 ---
-// Sidebar Lab: nhóm tài liệu theo group (Tổng quan, Bắt đầu), rồi nhóm "Phòng làm việc", trong đó phòng chưa có lệnh
+// Sidebar Lab: nhóm tài liệu theo group (Tổng quan, Bắt đầu), rồi nhóm "Foundation Lab", trong đó phòng chưa có lệnh
 // (trang chờ) mang nhãn "sắp có".
 import { LAB_GROUPS } from "../../content.config";
 import { url } from "../../lib/paths";
@@ -23,7 +23,7 @@ const { docs, currentId } = Astro.props;
     </div>
   ))}
   <div class="group">
-    <p class="t-overline">Phòng làm việc</p>
+    <p class="t-overline">Foundation Lab</p>
     {WORKBENCH_PAGES.map(page => (
       <a class="item" href={url(`/lab/workbench/${page.department}/`)} aria-current={`workbench/${page.department}` === currentId ? "page" : undefined}>{page.title}{"planned" in page && <span class="soon">sắp có</span>}</a>
     ))}

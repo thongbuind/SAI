@@ -28,11 +28,11 @@ const currentId = `workbench/${page.department}`;
 const Bench = "planned" in page ? PlannedBench : TaskBench;
 const benchProps = "planned" in page ? { planned: page.planned } : { command: page.command, empty: page.empty };
 ---
-<BaseLayout title={`${page.title} · Phòng làm việc · Foundation Lab`} description={page.description} current="lab">
+<BaseLayout title={`${page.title} · Foundation Lab`} description={page.description} current="lab">
   <div class="wb" id="wb" data-open="" data-planned={"planned" in page ? "" : undefined}>
     <aside class="wb-side" data-lab-side transition:name="lab-sidebar" transition:animate="none"><LabSidebar docs={docs} currentId={currentId} /></aside>
     <Bench {...benchProps}>
-      <Breadcrumb items={[{ label: "Foundation Lab", href: url("/lab/") }, { label: "Phòng làm việc" }, { label: page.title }]} />
+      <Breadcrumb items={[{ label: "Foundation Lab", href: url("/lab/") }, { label: page.title }]} />
       <LabMobileNav docs={docs} currentId={currentId} />
       <header class="wb-header">
         <h1 class="t-h1">{page.title}</h1>
