@@ -115,10 +115,10 @@ không truyền `tokenizer` hoặc `messages` vào hàm này.
 
 ## Chạy web trên máy
 
-Cần Node.js từ 20.3.0 kèm npm. Từ thư mục gốc của repo, cài thư viện Python rồi khởi động:
+Cần Node.js từ 20.3.0 kèm npm và pip từ 25.1. Từ thư mục gốc của repo, cài thư viện Python rồi khởi động:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install --group all
 python web/start.py
 ```
 

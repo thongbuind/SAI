@@ -19,10 +19,10 @@ Mọi lệnh bên dưới chạy từ thư mục gốc của repo.
 
 ## Mở Phòng làm việc trên web
 
-Cần Node.js từ 20.3.0 kèm npm và các thư viện Python của repo:
+Cần Node.js từ 20.3.0 kèm npm, pip từ 25.1 và các thư viện Python của repo:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install --group all
 python web/start.py --models SAI_35M
 ```
 

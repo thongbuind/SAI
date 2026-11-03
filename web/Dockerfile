@@ -14,9 +14,10 @@ RUN npm run build:server
 FROM python:3.13-slim
 WORKDIR /app
 # torch bản CPU nhỏ hơn nhiều so với bản CUDA mặc định trên PyPI.
-COPY requirements.txt requirements.txt
-RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.9.1" \
- && pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml pyproject.toml
+RUN python -m pip install --no-cache-dir "pip>=25.1" \
+ && python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.9.1" \
+ && python -m pip install --no-cache-dir --group all
 
 COPY SAI/ SAI/
 COPY hf_release/__init__.py hf_release/checkpoint.py hf_release/
